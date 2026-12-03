@@ -38,10 +38,12 @@ class Main extends React.Component<Props, State> {
     this.handleScroll();
 
     window.addEventListener("scroll", this.handleScroll);
+    window.addEventListener("resize", this.handleScroll);
   }
 
   componentWillUnmount() {
     window.removeEventListener("scroll", this.handleScroll);
+    window.removeEventListener("resize", this.handleScroll);
   }
 
   handleScroll() {
@@ -52,10 +54,26 @@ class Main extends React.Component<Props, State> {
       return;
     }
 
+    const purposes = introduction.nextElementSibling;
+    const sideBySide =
+      purposes instanceof HTMLElement &&
+      purposes.getBoundingClientRect().left >=
+        introduction.getBoundingClientRect().right - 1;
+
     const scrollTop = document?.scrollingElement?.scrollTop || 0,
       limit = introduction.clientHeight - wrapper.clientHeight;
 
-    if (limit === 0) {
+    // Once the columns stack, the hero is no longer a side panel. Keeping the
+    // pin or the offset from the wide layout paints it on top of the page.
+    if (!sideBySide || limit <= 0) {
+      if (this.fixed) {
+        this.fixed = false;
+
+        wrapper.classList.remove("fixed");
+      }
+
+      wrapper.style.marginTop = "initial";
+
       return;
     }
 
